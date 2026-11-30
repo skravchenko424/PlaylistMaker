@@ -21,4 +21,5 @@
     <color name="action_button_color">#FFFFFFFF</color>
     <color name="action_button_text_color">#FF1A1B22</color>
     <color name="pictures_main_color">#FFFFFFFF</color>
+    <color name="tab_ripple_color">#D0D0D0</color>
 </resources>
