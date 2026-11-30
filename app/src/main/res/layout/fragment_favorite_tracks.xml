@@ -25,6 +25,7 @@
             style="@style/ErrorText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/media_library_placeholder_text_top_margin"
             android:text="@string/media_library_empty"
             android:ellipsize="end"
             />

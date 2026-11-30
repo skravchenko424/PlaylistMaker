@@ -15,4 +15,5 @@
     <dimen name="tab_section_margin">24dp</dimen>
     <dimen name="new_playlist_button_top_margin">24dp</dimen>
     <dimen name="media_library_placeholder_top_margin">106dp</dimen>
+    <dimen name="media_library_placeholder_text_top_margin">16dp</dimen>
 </resources>
