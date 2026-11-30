@@ -12,4 +12,7 @@
     <dimen name="track_cover_rounding_big">8.0dp</dimen>
     <dimen name="search_error_text_size">19sp</dimen>
     <dimen name="action_button_rounding">54dp</dimen>
+    <dimen name="tab_section_margin">24dp</dimen>
+    <dimen name="new_playlist_button_top_margin">24dp</dimen>
+    <dimen name="media_library_placeholder_top_margin">106dp</dimen>
 </resources>

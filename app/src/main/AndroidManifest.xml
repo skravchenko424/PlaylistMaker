@@ -18,7 +18,7 @@
             android:name=".ui.player.activity.PlayerActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.medialibrary.MediaLibraryActivity"
+            android:name=".ui.medialibrary.activity.MediaLibraryActivity"
             android:exported="false" />
         <activity
             android:name=".ui.search.activity.SearchActivity"
