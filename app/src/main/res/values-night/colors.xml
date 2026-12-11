@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="main_screen_title">#FFFFFFFF</color>
-    <color name="main_screen_background">#FF1A1B22</color>
     <color name="main_screen_button_background">#FFFFFFFF</color>
     <color name="main_screen_button_text">#FF1A1B22</color>
     <color name="activity_background">#FF1A1B22</color>
@@ -22,4 +20,6 @@
     <color name="action_button_text_color">#FF1A1B22</color>
     <color name="pictures_main_color">#FFFFFFFF</color>
     <color name="tab_ripple_color">#D0D0D0</color>
+    <color name="navigation_unselected">#FFFFFFFF</color>
+    <color name="navigation_background">#1A1B22</color>
 </resources>
