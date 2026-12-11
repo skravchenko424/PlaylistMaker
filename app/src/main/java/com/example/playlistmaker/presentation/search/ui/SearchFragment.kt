@@ -82,8 +82,10 @@ class SearchFragment : Fragment() {
                 hideAll()
             }
 
-            val searchText = binding.etSearch.text.toString().trim()
-            viewModel.searchDebounce(searchText)
+            if (binding.etSearch.hasFocus()) {
+                val searchText = binding.etSearch.text.toString().trim()
+                viewModel.searchDebounce(searchText)
+            }
         }
 
         binding.searchReloadButton.setOnClickListener {

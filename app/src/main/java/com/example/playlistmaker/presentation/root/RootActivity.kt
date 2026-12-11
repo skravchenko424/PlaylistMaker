@@ -40,5 +40,8 @@ class RootActivity : AppCompatActivity() {
             binding.bottomNavigationView.isVisible=destination.id != R.id.playerFragment
         }
 
+        // fix for unwanted insets in navigation panel
+        binding.bottomNavigationView.setOnApplyWindowInsetsListener(null)
+        binding.bottomNavigationView.setPadding(0,0,0,0)
     }
 }

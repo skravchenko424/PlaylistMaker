@@ -30,6 +30,7 @@ class SettingsFragment : Fragment() {
 
         viewModel.observeIsDarkTheme().observe(viewLifecycleOwner) {
             binding.themeSwitcher.isChecked = it
+            binding.themeSwitcher.jumpDrawablesToCurrentState()
             (requireContext().applicationContext as App).applyTheme(it)
         }
 
