@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Playlist Maker</string>
-    <string name="main_screen_title">Playlist maker</string>
     <string name="search_button_text">Поиск</string>
     <string name="media_library_button_text">Медиатека</string>
     <string name="settings_button_text">Настройки</string>
@@ -17,7 +16,6 @@
     <string name="share_title">Поделиться через</string>
     <string name="share_link">https://practicum.yandex.ru/profile/android-developer/</string>
     <string name="search_hint">Поиск</string>
-    <string name="back_arrow_cd">Вернуться назад</string>
     <string name="search_clear_button_cd">Очистить введенный текст</string>
     <string name="please_enter_search_term">Введите текст для поиска</string>
     <string name="url_itunes">https://itunes.apple.com</string>
@@ -37,4 +35,5 @@
     <string name="playlists_empty">Вы не создали\nни одного плейлиста</string>
     <string name="new_playlist_button_text">Новый плейлист</string>
     <string name="medialibrary_screen_title">Медиатека</string>
+    <string name="back_arrow_cd">Вернуться назад</string>
 </resources>
