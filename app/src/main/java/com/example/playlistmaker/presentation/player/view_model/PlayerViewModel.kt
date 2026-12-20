@@ -1,46 +1,57 @@
 package com.example.playlistmaker.presentation.player.view_model
 
 import android.media.MediaPlayer
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.playlistmaker.utils.TimeFormatter
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class PlayerViewModel(
     private val trackUrl: String,
     private val timeFormatter: TimeFormatter
 ) : ViewModel() {
 
-    data class PlayerScreenState(
-        val playerState: Int = STATE_DEFAULT,
-        val progress: String = "00:00"
-    )
+    sealed class PlayerState(val progress: String) {
 
-    private val screenStateLiveData = MutableLiveData(PlayerScreenState())
-    fun observeScreenState(): LiveData<PlayerScreenState> = screenStateLiveData
+        class Default : PlayerState("0:00")
+
+        class Prepared : PlayerState("0:00")
+
+        class Playing(progress: String) : PlayerState(progress)
+
+        class Paused(progress: String) : PlayerState(progress)
+    }
+
+    private val playerStateLiveData = MutableLiveData<PlayerState>(PlayerState.Default())
+    fun observePlayerState(): LiveData<PlayerState> = playerStateLiveData
 
     private val mediaPlayer = MediaPlayer()
-    private var mainThreadHandler: Handler? = Handler(Looper.getMainLooper())
-    private var progressUpdateRunnable: Runnable? = null
+
+    private var timerJob: Job? = null
 
     init {
-        updateState(progress = timeFormatter.format(0L))
         preparePlayer()
     }
 
     override fun onCleared() {
         super.onCleared()
-        mediaPlayer.release()
-        stopTimer()
+        releasePlayer()
     }
 
     fun togglePlayback() {
-        when (screenStateLiveData.value?.playerState) {
-            STATE_PLAYING -> pausePlayer()
-            STATE_PREPARED, STATE_PAUSED -> startPlayer()
+        when(playerStateLiveData.value) {
+            is PlayerState.Playing -> {
+                pausePlayer()
+            }
+            is PlayerState.Prepared, is PlayerState.Paused -> {
+                startPlayer()
+            }
+            else -> { }
         }
     }
 
@@ -51,85 +62,50 @@ class PlayerViewModel(
         }
 
         mediaPlayer.setDataSource(trackUrl)
+        mediaPlayer.prepareAsync()
         mediaPlayer.setOnPreparedListener {
-            updateStateAsync(playerState = STATE_PREPARED)
+            playerStateLiveData.postValue(PlayerState.Prepared())
         }
         mediaPlayer.setOnCompletionListener {
-            updateStateAsync(
-                playerState = STATE_PREPARED,
-                progress = timeFormatter.format(0L)
-            )
+            timerJob?.cancel()
+            mediaPlayer.seekTo(0)
+            playerStateLiveData.postValue(PlayerState.Prepared())
         }
-        mediaPlayer.prepareAsync()
     }
 
     fun startPlayer() {
         mediaPlayer.start()
-        updateState(playerState = STATE_PLAYING)
+        playerStateLiveData.postValue(PlayerState.Playing(getCurrentPlayerPosition()))
         startTimer()
     }
 
     fun pausePlayer() {
-        stopTimer()
         mediaPlayer.pause()
-        updateState(playerState = STATE_PAUSED)
+        timerJob?.cancel()
+        playerStateLiveData.postValue(PlayerState.Paused(getCurrentPlayerPosition()))
+    }
+
+    private fun releasePlayer() {
+        mediaPlayer.stop()
+        mediaPlayer.release()
+        playerStateLiveData.value = PlayerState.Default()
     }
 
     private fun startTimer() {
-        val runnable = createUpdateProgressTask()
-        progressUpdateRunnable = runnable
-        mainThreadHandler?.post(runnable)
-    }
-
-    private fun stopTimer() {
-        progressUpdateRunnable?.let {
-            mainThreadHandler?.removeCallbacks(it)
-        }
-        progressUpdateRunnable = null
-    }
-
-    private fun createUpdateProgressTask(): Runnable {
-        return object : Runnable {
-            override fun run() {
-                if (screenStateLiveData.value?.playerState == STATE_PLAYING) {
-                    val elapsedTime = mediaPlayer.currentPosition
-                    updateStateAsync(progress = timeFormatter.format(elapsedTime.toLong()))
-                    mainThreadHandler?.postDelayed(this, PROGRESS_UPDATE_DELAY)
-                }
+        timerJob = viewModelScope.launch {
+            while (mediaPlayer.isPlaying) {
+                delay(PROGRESS_UPDATE_DELAY)
+                playerStateLiveData.postValue(PlayerState.Playing(getCurrentPlayerPosition()))
             }
         }
     }
 
-    private fun updateState(
-        playerState: Int? = null,
-        progress: String? = null
-    ) {
-        val current = screenStateLiveData.value ?: PlayerScreenState()
-        screenStateLiveData.value = current.copy(
-            playerState = playerState ?: current.playerState,
-            progress = progress ?: current.progress
-        )
-    }
-
-    private fun updateStateAsync(
-        playerState: Int? = null,
-        progress: String? = null
-    ) {
-        val current = screenStateLiveData.value ?: PlayerScreenState()
-        screenStateLiveData.postValue(
-            current.copy(
-                playerState = playerState ?: current.playerState,
-                progress = progress ?: current.progress
-            )
-        )
+    private fun getCurrentPlayerPosition(): String {
+        val elapsedTime = mediaPlayer.currentPosition
+        return timeFormatter.format(elapsedTime.toLong())
     }
 
     companion object {
-        const val STATE_DEFAULT = 0
-        const val STATE_PREPARED = 1
-        const val STATE_PLAYING = 2
-        const val STATE_PAUSED = 3
-
-        private const val PROGRESS_UPDATE_DELAY = 50L
+        private const val PROGRESS_UPDATE_DELAY = 300L
     }
 }

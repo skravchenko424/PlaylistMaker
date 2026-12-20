@@ -16,9 +16,7 @@ import com.example.playlistmaker.R
 import com.example.playlistmaker.databinding.FragmentPlayerBinding
 import com.example.playlistmaker.domain.search.model.Track
 import com.example.playlistmaker.presentation.player.view_model.PlayerViewModel
-import com.example.playlistmaker.presentation.player.view_model.PlayerViewModel.Companion.STATE_PAUSED
-import com.example.playlistmaker.presentation.player.view_model.PlayerViewModel.Companion.STATE_PLAYING
-import com.example.playlistmaker.presentation.player.view_model.PlayerViewModel.Companion.STATE_PREPARED
+import com.example.playlistmaker.presentation.player.view_model.PlayerViewModel.PlayerState
 import org.koin.androidx.viewmodel.ext.android.getViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -55,18 +53,23 @@ class PlayerFragment : Fragment() {
             fillTrackData(it)
         }
 
-        viewModel.observeScreenState().observe(this) {
+        viewModel.observePlayerState().observe(viewLifecycleOwner) {
             binding.progress.text = it.progress
-            when(it.playerState) {
-                STATE_PLAYING -> binding.buttonPlay.setImageResource(R.drawable.ic_pause_button_100)
-                STATE_PREPARED, STATE_PAUSED -> binding.buttonPlay.setImageResource(R.drawable.ic_play_button_100)
+
+            when(it) {
+                is PlayerState.Playing -> {
+                    binding.buttonPlay.setImageResource(R.drawable.ic_pause_button_100)
+                }
+                is PlayerState.Prepared, is PlayerState.Paused -> {
+                    binding.buttonPlay.setImageResource(R.drawable.ic_play_button_100)
+                }
+                else -> { }
             }
         }
 
         binding.backFromPlayerButton.setOnClickListener {
             findNavController().navigateUp()
         }
-
     }
 
     override fun onDestroyView() {
