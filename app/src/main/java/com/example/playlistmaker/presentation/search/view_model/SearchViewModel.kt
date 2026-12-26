@@ -44,15 +44,15 @@ class SearchViewModel(
         currentQuery = searchText
         renderState(TrackSearchState.Loading)
 
-        trackInteractor.searchTracks(searchText, "song", object : TrackInteractor.TrackConsumer {
-            override fun consume(result: TrackSearchState) {
-                handler.post {
+        viewModelScope.launch {
+            trackInteractor
+                .searchTracks(searchText, "song")
+                .collect { result ->
                     if (searchText == currentQuery) {
                         renderState(result)
                     }
                 }
-            }
-        })
+        }
     }
 
     fun searchDebounce(searchText: String) {
