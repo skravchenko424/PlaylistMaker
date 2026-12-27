@@ -7,8 +7,8 @@ import retrofit2.http.Query
 
 interface ITunesAPIService {
     @GET("search")
-    fun searchTracks(
+    suspend fun searchTracks(
         @Query("term") searchText: String,
         @Query("entity") entity: String = "song"
-    ): Call<TrackSearchResponse>
+    ): TrackSearchResponse
 }

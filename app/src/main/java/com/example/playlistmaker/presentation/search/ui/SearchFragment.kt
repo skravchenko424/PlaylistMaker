@@ -1,16 +1,14 @@
 package com.example.playlistmaker.presentation.search.ui
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import androidx.core.os.BundleCompat
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.playlistmaker.R
@@ -18,8 +16,9 @@ import com.example.playlistmaker.databinding.FragmentSearchBinding
 import com.example.playlistmaker.domain.search.model.Track
 import com.example.playlistmaker.domain.search.model.TrackSearchState
 import com.example.playlistmaker.presentation.player.ui.PlayerFragment
-import com.example.playlistmaker.presentation.player.ui.PlayerFragment.Companion.ARGS_TRACK
 import com.example.playlistmaker.presentation.search.view_model.SearchViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import kotlin.getValue
 
@@ -33,7 +32,6 @@ class SearchFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var isTrackClickAllowed = true
-    private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         _binding = FragmentSearchBinding.inflate(inflater, container, false)
@@ -120,6 +118,11 @@ class SearchFragment : Fragment() {
         _binding = null
     }
 
+    override fun onResume() {
+        super.onResume()
+        isTrackClickAllowed = true
+    }
+
     private fun clearButtonVisibility(s: CharSequence?): Int {
         return if (s.isNullOrEmpty()) {
             View.GONE
@@ -143,7 +146,10 @@ class SearchFragment : Fragment() {
         val current = isTrackClickAllowed
         if (isTrackClickAllowed) {
             isTrackClickAllowed = false
-            handler.postDelayed({ isTrackClickAllowed = true }, ITEM_CLICK_DEBOUNCE_DELAY)
+            viewLifecycleOwner.lifecycleScope.launch {
+                delay(ITEM_CLICK_DEBOUNCE_DELAY)
+                isTrackClickAllowed = true
+            }
         }
         return current
     }

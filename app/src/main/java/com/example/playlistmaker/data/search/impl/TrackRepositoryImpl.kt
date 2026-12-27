@@ -7,16 +7,18 @@ import com.example.playlistmaker.utils.TimeFormatter
 import com.example.playlistmaker.domain.search.TrackRepository
 import com.example.playlistmaker.domain.search.model.TrackSearchState
 import com.example.playlistmaker.domain.search.model.Track
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 class TrackRepositoryImpl(
     private val networkClient: NetworkClient,
     private val timeFormatter: TimeFormatter
 ) : TrackRepository {
 
-    override fun searchTracks(searchText: String, entity: String): TrackSearchState {
+    override fun searchTracks(searchText: String, entity: String): Flow<TrackSearchState>  = flow {
         val response = networkClient.doRequest(TrackSearchRequest(searchText, entity))
 
-        return when (response.resultCode) {
+        when (response.resultCode) {
             200 -> {
                 val tracks = (response as TrackSearchResponse).results.map {
                     Track(
@@ -33,10 +35,9 @@ class TrackRepositoryImpl(
                         previewUrl = it.previewUrl
                     )
                 }
-                TrackSearchState.Success(tracks)
+                emit(TrackSearchState.Success(tracks))
             }
-            else -> TrackSearchState.NetworkError("HTTP ${response.resultCode}")
+            else -> emit(TrackSearchState.NetworkError("HTTP ${response.resultCode}"))
         }
     }
-
 }

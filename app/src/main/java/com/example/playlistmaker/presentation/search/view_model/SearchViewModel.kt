@@ -5,10 +5,14 @@ import android.os.Looper
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.playlistmaker.domain.search.SearchHistoryInteractor
 import com.example.playlistmaker.domain.search.TrackInteractor
 import com.example.playlistmaker.domain.search.model.Track
 import com.example.playlistmaker.domain.search.model.TrackSearchState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class SearchViewModel(
     private val searchHistory: SearchHistoryInteractor,
@@ -19,6 +23,8 @@ class SearchViewModel(
 
     private val searchQueryLiveData = MutableLiveData("")
     fun observeSearchQuery(): LiveData<String> = searchQueryLiveData
+
+    private var searchJob: Job? = null
 
     private val handler = Handler(Looper.getMainLooper())
 
@@ -38,21 +44,23 @@ class SearchViewModel(
         currentQuery = searchText
         renderState(TrackSearchState.Loading)
 
-        trackInteractor.searchTracks(searchText, "song", object : TrackInteractor.TrackConsumer {
-            override fun consume(result: TrackSearchState) {
-                handler.post {
+        viewModelScope.launch {
+            trackInteractor
+                .searchTracks(searchText, "song")
+                .collect { result ->
                     if (searchText == currentQuery) {
                         renderState(result)
                     }
                 }
-            }
-        })
+        }
     }
 
     fun searchDebounce(searchText: String) {
-        handler.removeCallbacksAndMessages(SEARCH_REQUEST_TOKEN)
-        val searchRunnable = Runnable { searchRequest(searchText) }
-        handler.postDelayed(searchRunnable, SEARCH_REQUEST_TOKEN, SEARCH_DEBOUNCE_DELAY)
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_DELAY)
+            searchRequest(searchText)
+        }
     }
 
     fun retrieveSearchHistory() {

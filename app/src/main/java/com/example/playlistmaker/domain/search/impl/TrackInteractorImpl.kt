@@ -2,15 +2,16 @@ package com.example.playlistmaker.domain.search.impl
 
 import com.example.playlistmaker.domain.search.TrackInteractor
 import com.example.playlistmaker.domain.search.TrackRepository
+import com.example.playlistmaker.domain.search.model.TrackSearchState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.util.concurrent.ExecutorService
 
 class TrackInteractorImpl(
-    private val repository: TrackRepository,
-    private val executor: ExecutorService
+    private val repository: TrackRepository
     ) : TrackInteractor {
-    override fun searchTracks(searchText: String, entity: String, consumer: TrackInteractor.TrackConsumer) {
-        executor.execute {
-            consumer.consume(repository.searchTracks(searchText, entity))
-        }
+
+    override fun searchTracks(searchText: String, entity: String,): Flow<TrackSearchState> {
+        return repository.searchTracks(searchText, entity)
     }
 }

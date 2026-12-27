@@ -18,19 +18,14 @@ import com.example.playlistmaker.domain.sharing.SharingInteractor
 import com.example.playlistmaker.domain.sharing.impl.SharingInteractorImpl
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 val domainModule = module {
 
-    single<ExecutorService> {
-        Executors.newCachedThreadPool()
-    }
     single<TrackRepository> {
         TrackRepositoryImpl(get(), get())
     }
     single<TrackInteractor> {
-        TrackInteractorImpl(get(), get())
+        TrackInteractorImpl(get())
     }
     single<SearchHistoryRepository> {
         SearchHistoryRepositoryImpl(get(), get())
