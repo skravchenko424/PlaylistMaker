@@ -42,7 +42,7 @@ class PlayerFragment : Fragment() {
         )
 
         viewModel = getViewModel {
-            parametersOf(track?.previewUrl ?: "")
+            parametersOf(track)
         }
 
         binding.buttonPlay.setOnClickListener {
@@ -55,6 +55,11 @@ class PlayerFragment : Fragment() {
 
         viewModel.observePlayerState().observe(viewLifecycleOwner) {
             binding.progress.text = it.progress
+
+            binding.buttonFavorite.setImageResource(
+                if (it.isFavorite) R.drawable.ic_favorite_button_active_51
+                else R.drawable.ic_favorite_button_51
+            )
 
             when(it) {
                 is PlayerState.Playing -> {
@@ -69,6 +74,10 @@ class PlayerFragment : Fragment() {
 
         binding.backFromPlayerButton.setOnClickListener {
             findNavController().navigateUp()
+        }
+
+        binding.buttonFavorite.setOnClickListener {
+            viewModel.onFavoriteClicked()
         }
     }
 

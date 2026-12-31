@@ -1,9 +1,14 @@
 package com.example.playlistmaker.di
 
 import android.content.Context
+import androidx.room.Room
+import com.example.playlistmaker.data.db.AppDatabase
+import com.example.playlistmaker.data.db.dao.TrackDao
+import com.example.playlistmaker.data.medialibrary.FavoritesRepositoryImpl
 import com.example.playlistmaker.data.search.network.ITunesAPIService
 import com.example.playlistmaker.data.search.network.NetworkClient
 import com.example.playlistmaker.data.search.network.RetrofitNetworkClient
+import com.example.playlistmaker.domain.medialibrary.FavoritesRepository
 import com.example.playlistmaker.utils.TimeFormatter
 import com.example.playlistmaker.utils.impl.TimeFormatterImpl
 import com.google.gson.Gson
@@ -35,5 +40,18 @@ val dataModule = module {
 
     single<NetworkClient> {
         RetrofitNetworkClient(get())
+    }
+
+    single {
+        Room.databaseBuilder(androidContext(), AppDatabase::class.java, "database.db")
+            .build()
+    }
+
+    single<TrackDao> {
+        get<AppDatabase>().trackDao()
+    }
+
+    single<FavoritesRepository> {
+        FavoritesRepositoryImpl(get())
     }
 }

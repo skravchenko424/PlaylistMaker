@@ -7,7 +7,7 @@ import java.util.Locale
 
 @Parcelize
 data class Track(
-    val trackId: Long, // Уникальный идентификатор трека в iTunes Store
+    val trackId: String, // Уникальный идентификатор трека в iTunes Store
     val trackName: String, // Название композиции
     val artistName: String, // Имя исполнителя
     val trackTime: String, // Продолжительность трека
@@ -17,7 +17,8 @@ data class Track(
     val releaseDate: String? = null, // Дата релиза (в формате ISO 8601)
     val primaryGenreName: String? = null, // Жанр трека
     val country: String? = null, // Страна исполнителя
-    val previewUrl: String? = null // Ссылка на отрывок трека
+    val previewUrl: String? = null, // Ссылка на отрывок трека
+    var isFavorite: Boolean = false // Добавлен ли трек в избранное
 ) : Parcelable {
 
     val year: String? = parseYear(releaseDate)
