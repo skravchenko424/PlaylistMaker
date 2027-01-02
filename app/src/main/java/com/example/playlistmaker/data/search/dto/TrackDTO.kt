@@ -7,7 +7,7 @@ import java.util.Locale
 
 @Parcelize
 data class TrackDTO(
-    val trackId: Long, // Уникальный идентификатор трека в iTunes Store
+    val trackId: String, // Уникальный идентификатор трека в iTunes Store
     val trackName: String, // Название композиции
     val artistName: String, // Имя исполнителя
     val trackTimeMillis: Long, // Продолжительность трека

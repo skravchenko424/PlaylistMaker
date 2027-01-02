@@ -4,6 +4,8 @@ import com.example.playlistmaker.data.search.impl.SearchHistoryRepositoryImpl
 import com.example.playlistmaker.data.search.impl.TrackRepositoryImpl
 import com.example.playlistmaker.data.settings.impl.ThemePreferenceRepositoryImpl
 import com.example.playlistmaker.data.sharing.impl.ExternalNavigatorImpl
+import com.example.playlistmaker.domain.medialibrary.FavoritesInteractor
+import com.example.playlistmaker.domain.medialibrary.impl.FavoritesInteractorImpl
 import com.example.playlistmaker.domain.search.SearchHistoryInteractor
 import com.example.playlistmaker.domain.search.SearchHistoryRepository
 import com.example.playlistmaker.domain.search.TrackInteractor
@@ -22,7 +24,7 @@ import org.koin.dsl.module
 val domainModule = module {
 
     single<TrackRepository> {
-        TrackRepositoryImpl(get(), get())
+        TrackRepositoryImpl(get(), get(), get())
     }
     single<TrackInteractor> {
         TrackInteractorImpl(get())
@@ -44,5 +46,8 @@ val domainModule = module {
     }
     single<SharingInteractor> {
         SharingInteractorImpl(get())
+    }
+    single<FavoritesInteractor> {
+        FavoritesInteractorImpl(get())
     }
 }

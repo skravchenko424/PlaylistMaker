@@ -6,29 +6,32 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.playlistmaker.domain.medialibrary.FavoritesInteractor
+import com.example.playlistmaker.domain.search.model.Track
 import com.example.playlistmaker.utils.TimeFormatter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class PlayerViewModel(
-    private val trackUrl: String,
+    private val track: Track,
+    private val favoritesInteractor: FavoritesInteractor,
     private val timeFormatter: TimeFormatter
 ) : ViewModel() {
 
     sealed class PlayerState(val progress: String) {
-
         class Default : PlayerState("0:00")
-
         class Prepared : PlayerState("0:00")
-
         class Playing(progress: String) : PlayerState(progress)
-
         class Paused(progress: String) : PlayerState(progress)
     }
 
     private val playerStateLiveData = MutableLiveData<PlayerState>(PlayerState.Default())
     fun observePlayerState(): LiveData<PlayerState> = playerStateLiveData
+
+    private val isFavoriteLiveData = MutableLiveData(false)
+    fun observeIsFavorite(): LiveData<Boolean> = isFavoriteLiveData
 
     private val mediaPlayer = MediaPlayer()
 
@@ -36,6 +39,7 @@ class PlayerViewModel(
 
     init {
         preparePlayer()
+        loadFavoriteStatus()
     }
 
     override fun onCleared() {
@@ -55,13 +59,37 @@ class PlayerViewModel(
         }
     }
 
+    fun onFavoriteClicked() {
+        val targetFavorite = !track.isFavorite
+        track.isFavorite = targetFavorite
+        isFavoriteLiveData.value = targetFavorite
+
+        viewModelScope.launch {
+            if (targetFavorite) {
+                favoritesInteractor.addToFavorites(track)
+            } else {
+                favoritesInteractor.deleteFavorite(track.trackId)
+            }
+        }
+    }
+
+    private fun loadFavoriteStatus() {
+        viewModelScope.launch {
+            val isFavorite = favoritesInteractor.getFavoriteIds().first()
+                .contains(track.trackId)
+            track.isFavorite = isFavorite
+            isFavoriteLiveData.value = isFavorite
+        }
+    }
+
     private fun preparePlayer() {
-        if (trackUrl.isEmpty()) {
+        if (track.previewUrl.isNullOrEmpty()) {
             Log.e("PlayerActivity", "URL is null or empty")
             return
         }
 
-        mediaPlayer.setDataSource(trackUrl)
+        mediaPlayer.setDataSource(track.previewUrl)
+
         mediaPlayer.prepareAsync()
         mediaPlayer.setOnPreparedListener {
             playerStateLiveData.postValue(PlayerState.Prepared())
