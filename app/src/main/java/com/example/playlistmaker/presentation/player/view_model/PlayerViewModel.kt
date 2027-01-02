@@ -20,16 +20,18 @@ class PlayerViewModel(
     private val timeFormatter: TimeFormatter
 ) : ViewModel() {
 
-    sealed class PlayerState(val progress: String, val isFavorite: Boolean) {
-
-        class Default() : PlayerState("0:00", false)
-        class Prepared(isFavorite: Boolean) : PlayerState("0:00", isFavorite)
-        class Playing(progress: String, isFavorite: Boolean) : PlayerState(progress, isFavorite)
-        class Paused(progress: String, isFavorite: Boolean) : PlayerState(progress, isFavorite)
+    sealed class PlayerState(val progress: String) {
+        class Default : PlayerState("0:00")
+        class Prepared : PlayerState("0:00")
+        class Playing(progress: String) : PlayerState(progress)
+        class Paused(progress: String) : PlayerState(progress)
     }
 
     private val playerStateLiveData = MutableLiveData<PlayerState>(PlayerState.Default())
     fun observePlayerState(): LiveData<PlayerState> = playerStateLiveData
+
+    private val isFavoriteLiveData = MutableLiveData(false)
+    fun observeIsFavorite(): LiveData<Boolean> = isFavoriteLiveData
 
     private val mediaPlayer = MediaPlayer()
 
@@ -58,26 +60,25 @@ class PlayerViewModel(
     }
 
     fun onFavoriteClicked() {
-        track.isFavorite = !track.isFavorite
+        val targetFavorite = !track.isFavorite
+        track.isFavorite = targetFavorite
+        isFavoriteLiveData.value = targetFavorite
 
         viewModelScope.launch {
-            val isFavorite = favoritesInteractor.getFavoriteIds().first()
-                .contains(track.trackId)
-            if (isFavorite) {
-                favoritesInteractor.deleteFavorite(track.trackId)
-            } else {
+            if (targetFavorite) {
                 favoritesInteractor.addToFavorites(track)
+            } else {
+                favoritesInteractor.deleteFavorite(track.trackId)
             }
         }
     }
 
     private fun loadFavoriteStatus() {
         viewModelScope.launch {
-            favoritesInteractor.getFavorites().collect { favorites ->
-                    val isFavorite = favorites.any { it.trackId == track.trackId }
-                    track.isFavorite = isFavorite
-                    updateFavoriteState(isFavorite)
-                }
+            val isFavorite = favoritesInteractor.getFavoriteIds().first()
+                .contains(track.trackId)
+            track.isFavorite = isFavorite
+            isFavoriteLiveData.value = isFavorite
         }
     }
 
@@ -88,27 +89,28 @@ class PlayerViewModel(
         }
 
         mediaPlayer.setDataSource(track.previewUrl)
+
         mediaPlayer.prepareAsync()
         mediaPlayer.setOnPreparedListener {
-            playerStateLiveData.postValue(PlayerState.Prepared(track.isFavorite))
+            playerStateLiveData.postValue(PlayerState.Prepared())
         }
         mediaPlayer.setOnCompletionListener {
             timerJob?.cancel()
             mediaPlayer.seekTo(0)
-            playerStateLiveData.postValue(PlayerState.Prepared(track.isFavorite))
+            playerStateLiveData.postValue(PlayerState.Prepared())
         }
     }
 
     fun startPlayer() {
         mediaPlayer.start()
-        playerStateLiveData.postValue(PlayerState.Playing(getCurrentPlayerPosition(), track.isFavorite))
+        playerStateLiveData.postValue(PlayerState.Playing(getCurrentPlayerPosition()))
         startTimer()
     }
 
     fun pausePlayer() {
         mediaPlayer.pause()
         timerJob?.cancel()
-        playerStateLiveData.postValue(PlayerState.Paused(getCurrentPlayerPosition(), track.isFavorite))
+        playerStateLiveData.postValue(PlayerState.Paused(getCurrentPlayerPosition()))
     }
 
     private fun releasePlayer() {
@@ -121,7 +123,7 @@ class PlayerViewModel(
         timerJob = viewModelScope.launch {
             while (mediaPlayer.isPlaying) {
                 delay(PROGRESS_UPDATE_DELAY)
-                playerStateLiveData.postValue(PlayerState.Playing(getCurrentPlayerPosition(), track.isFavorite))
+                playerStateLiveData.postValue(PlayerState.Playing(getCurrentPlayerPosition()))
             }
         }
     }
@@ -129,16 +131,6 @@ class PlayerViewModel(
     private fun getCurrentPlayerPosition(): String {
         val elapsedTime = mediaPlayer.currentPosition
         return timeFormatter.format(elapsedTime.toLong())
-    }
-
-    private fun updateFavoriteState(isFavorite: Boolean) {
-        playerStateLiveData.value = when (val current = playerStateLiveData.value) {
-            is PlayerState.Default -> PlayerState.Default()
-            is PlayerState.Prepared -> PlayerState.Prepared(isFavorite)
-            is PlayerState.Playing -> PlayerState.Playing(current.progress, isFavorite)
-            is PlayerState.Paused -> PlayerState.Paused(current.progress, isFavorite)
-            null -> PlayerState.Default()
-        }
     }
 
     companion object {

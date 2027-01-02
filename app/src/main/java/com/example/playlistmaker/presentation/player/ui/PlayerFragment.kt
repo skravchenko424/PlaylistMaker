@@ -56,11 +56,6 @@ class PlayerFragment : Fragment() {
         viewModel.observePlayerState().observe(viewLifecycleOwner) {
             binding.progress.text = it.progress
 
-            binding.buttonFavorite.setImageResource(
-                if (it.isFavorite) R.drawable.ic_favorite_button_active_51
-                else R.drawable.ic_favorite_button_51
-            )
-
             when(it) {
                 is PlayerState.Playing -> {
                     binding.buttonPlay.setImageResource(R.drawable.ic_pause_button_100)
@@ -70,6 +65,13 @@ class PlayerFragment : Fragment() {
                 }
                 else -> { }
             }
+        }
+
+        viewModel.observeIsFavorite().observe(viewLifecycleOwner) { isFavorite ->
+            binding.buttonFavorite.setImageResource(
+                if (isFavorite) R.drawable.ic_favorite_button_active_51
+                else R.drawable.ic_favorite_button_51
+            )
         }
 
         binding.backFromPlayerButton.setOnClickListener {
